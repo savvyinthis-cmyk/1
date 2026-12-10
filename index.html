@@ -3262,14 +3262,17 @@ Test-NetConnection vpn.example.com -Port 443
 </div>
 
 <script>
-  const pageOrder = ['tcpip', 'protocols', 'proto-ip', 'proto-tcp', 'proto-udp', 'proto-http', 'proto-tls', 'proto-quic', 'proto-dns', 'proto-dhcp', 'proto-icmp', 'proto-arp', 'proto-mail', 'proto-ssh', 'proto-file', 'proto-smb', 'proto-rdp', 'proto-ntp', 'proto-snmp', 'proto-ldap', 'proto-routing', 'proto-vpn', 'win-tools', 'tech-interview', 'services', 'vps', 'dns', 'network', 'ports', 'wifi', 'windows', 'ad', 'printers', 'vpn', 'interview', 'basics', 'tech-q-internet', 'tech-q-wifi', 'tech-q-ip', 'tech-q-subnet', 'tech-q-gateway', 'tech-q-dns', 'tech-q-dhcp', 'tech-q-tcpudp', 'tech-q-ports', 'tech-q-mac', 'tech-q-site', 'tech-q-nointernet', 'tech-q-onesite', 'tech-q-networkdrive', 'tech-q-windowsdiag', 'tech-q-escalation', 'cmd-ipconfig', 'cmd-ping', 'cmd-tracert', 'cmd-pathping', 'cmd-nslookup', 'cmd-arp', 'cmd-route', 'cmd-getmac', 'cmd-netstat', 'cmd-tnc', 'cmd-hostname', 'cmd-systeminfo', 'cmd-tasklist', 'cmd-wlan', 'linux-tools', 'linux-pwd', 'linux-ls', 'linux-cd', 'linux-mkdir-touch', 'linux-cp-mv-rm', 'linux-cat-less', 'linux-grep', 'linux-find', 'linux-whoami-id', 'linux-chmod', 'linux-chown', 'linux-sudo', 'linux-ps', 'linux-top', 'linux-kill', 'linux-systemctl', 'linux-journalctl', 'linux-df-du', 'linux-free', 'linux-ip', 'linux-ping', 'linux-traceroute', 'linux-ss', 'linux-dig', 'linux-curl', 'linux-ssh-scp', 'linux-uname-hostnamectl', 'linux-apt', 'support-cases', 'case-no-internet', 'case-wifi', 'case-one-site', 'case-network-drive', 'case-drive-redx', 'case-printer', 'case-email', 'case-vpn', 'case-rdp', 'case-login', 'case-slow-pc', 'case-app', 'case-permission', 'case-mass-outage', 'case-no-power'];
+  const pageOrder = ['tcpip', 'protocols', 'proto-ip', 'proto-tcp', 'proto-udp', 'proto-http', 'proto-tls', 'proto-quic', 'proto-dns', 'proto-dhcp', 'proto-icmp', 'proto-arp', 'proto-mail', 'proto-ssh', 'proto-file', 'proto-smb', 'proto-rdp', 'proto-ntp', 'proto-snmp', 'proto-ldap', 'proto-routing', 'proto-vpn', 'win-tools', 'tech-interview', 'services', 'vps', 'dns', 'network', 'ports', 'wifi', 'windows', 'ad', 'printers', 'vpn', 'interview', 'basics', 'tech-q-internet', 'tech-q-wifi', 'tech-q-ip', 'tech-q-subnet', 'tech-q-gateway', 'tech-q-dns', 'tech-q-dhcp', 'tech-q-tcpudp', 'tech-q-ports', 'tech-q-mac', 'tech-q-site', 'tech-q-nointernet', 'tech-q-onesite', 'tech-q-networkdrive', 'tech-q-windowsdiag', 'tech-q-escalation', 'cmd-ipconfig', 'cmd-ping', 'cmd-tracert', 'cmd-pathping', 'cmd-nslookup', 'cmd-arp', 'cmd-route', 'cmd-getmac', 'cmd-netstat', 'cmd-tnc', 'cmd-hostname', 'cmd-systeminfo', 'cmd-tasklist', 'cmd-wlan', 'linux-tools', 'linux-pwd', 'linux-ls', 'linux-cd', 'linux-mkdir-touch', 'linux-cp-mv-rm', 'linux-cat-less', 'linux-grep', 'linux-find', 'linux-whoami-id', 'linux-chmod', 'linux-chown', 'linux-sudo', 'linux-ps', 'linux-top', 'linux-kill', 'linux-systemctl', 'linux-journalctl', 'linux-df-du', 'linux-free', 'linux-ip', 'linux-ping', 'linux-traceroute', 'linux-ss', 'linux-dig', 'linux-curl', 'linux-ssh-scp', 'linux-uname-hostnamectl', 'linux-apt', 'support-cases', 'case-no-internet', 'case-wifi', 'case-one-site', 'case-network-drive', 'case-drive-redx', 'case-printer', 'case-email', 'case-vpn', 'case-rdp', 'case-login', 'case-slow-pc', 'case-app', 'case-permission', 'case-mass-outage', 'case-no-power', 'support-cheatsheet'];
   const navButtons = [...document.querySelectorAll('.nav-link')];
   const pages = [...document.querySelectorAll('.page')];
 
   function showPage(name) {
-    if (!pageOrder.includes(name)) name = 'overview';
-    pages.forEach(page => page.classList.toggle('active', page.id === `page-${name}`));
-    const current = document.getElementById(`page-${name}`);
+    let current = document.getElementById(`page-${name}`);
+    if (!pageOrder.includes(name) || !current) {
+      name = 'tcpip';
+      current = document.getElementById('page-tcpip');
+    }
+    pages.forEach(page => page.classList.toggle('active', page === current));
     const navTarget = current.dataset.nav || name;
     navButtons.forEach(button => button.classList.toggle('active', button.dataset.page === navTarget));
     document.getElementById('breadcrumb').textContent = `Подготовка / ${current.dataset.title}`;
