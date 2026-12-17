@@ -156,6 +156,7 @@
       <button class="nav-link" data-page="win-tools"><span class="nav-icon">›_</span>Windows: команды и диагностика</button>
       <button class="nav-link" data-page="linux-tools"><span class="nav-icon">$</span>Linux: команды и диагностика</button>
       <button class="nav-link" data-page="tech-interview"><span class="nav-icon">Q</span>Базовые вопросы техсобеседования</button>
+      <button class="nav-link" data-page="interview-next"><span class="nav-icon">★</span>Вопросы следующего собеседования</button>
       <button class="nav-link" data-page="support-cases"><span class="nav-icon">!</span>Типовые ситуации в техподдержке</button>
       <button class="nav-link" data-page="support-cheatsheet"><span class="nav-icon">✓</span>Шпаргалка Helpdesk</button>
       <button class="nav-link" data-page="services"><span class="nav-icon">▤</span>Установка и настройка базовых сервисов</button>
@@ -3258,21 +3259,330 @@ Test-NetConnection vpn.example.com -Port 443
         <div class="page-footer"><button onclick="showPage('support-cases')">← Типовые ситуации</button><button onclick="showPage('win-tools')">Windows: команды и диагностика →</button></div>
       </section>
 
+      <section class="page" id="page-interview-next" data-title="Вопросы следующего собеседования" data-nav="interview-next">
+        <div class="eyebrow">Подготовка к собеседованию · Windows и сети</div>
+        <h1>Вопросы следующего собеседования</h1>
+        <p class="lead">Пять тем, которые попросили повторить: вычисление адреса сети по IP и маске, Wi-Fi, реестр Windows, планировщик задач и профили пользователей, почтовые протоколы и порты.</p>
+        <div class="meta-row"><span class="tag">IP / маска</span><span class="tag">IEEE 802.11</span><span class="tag">Windows Registry</span><span class="tag">Task Scheduler</span><span class="tag">User Profiles</span><span class="tag">SMTP / IMAP / POP3</span></div>
+
+        <div class="callout success"><strong>Как отвечать на собеседовании</strong><p>Сначала дай определение в 1–2 предложениях, затем объясни принцип работы, приведи пример и назови способ диагностики. Не нужно сразу перечислять все параметры — покажи, что понимаешь назначение каждого элемента.</p></div>
+
+        <h2>1. Как по IP-адресу и маске получить адрес сети?</h2>
+        <p><strong>Вопрос:</strong> Дан IP-адрес и маска подсети. Как определить адрес сети?</p>
+        <p><strong>Краткий ответ:</strong> Нужно выполнить побитовое логическое AND между IP-адресом и маской подсети. Маска показывает, какие биты относятся к сети, а какие — к узлу. В результате получается адрес сети.</p>
+
+        <h3>Пример: 192.168.1.130/26</h3>
+        <p>Префикс <code>/26</code> означает, что первые 26 бит маски равны единице. Маска в десятичной записи — <code>255.255.255.192</code>.</p>
+        <table><thead><tr><th>Параметр</th><th>Значение</th></tr></thead><tbody>
+          <tr><td>IP-адрес</td><td><code>192.168.1.130</code></td></tr>
+          <tr><td>Префикс</td><td><code>/26</code></td></tr>
+          <tr><td>Маска</td><td><code>255.255.255.192</code></td></tr>
+          <tr><td>Адрес сети</td><td><strong><code>192.168.1.128</code></strong></td></tr>
+          <tr><td>Broadcast</td><td><code>192.168.1.191</code></td></tr>
+          <tr><td>Диапазон адресов узлов</td><td><code>192.168.1.129–192.168.1.190</code></td></tr>
+        </tbody></table>
+
+        <h3>Способ 1. Побитовое AND</h3>
+        <p>В каждой позиции результат равен 1 только тогда, когда и IP, и маска содержат 1. Если в маске стоит 0, соответствующий бит узла обнуляется.</p>
+        <pre><button class="copy-btn" type="button">Копировать</button><code>IP:     192.168.1.130  = ... 10000010
+Маска:  255.255.255.192 = ... 11000000
+AND:    192.168.1.128  = ... 10000000
+
+Адрес сети: 192.168.1.128</code></pre>
+
+        <h3>Способ 2. Быстрый расчёт через размер блока</h3>
+        <p>Когда маска не заканчивается на <code>255</code> или <code>0</code>, можно найти размер блока: <code>256 − значение интересующего октета маски</code>. Для <code>/26</code> последний октет маски равен 192, значит размер блока — <code>256 − 192 = 64</code>.</p>
+        <p>Подсети последнего октета начинаются с 0, 64, 128 и 192. Число 130 попадает в диапазон от 128 до 191. Следовательно, адрес сети — <code>192.168.1.128</code>, а broadcast — <code>192.168.1.191</code>.</p>
+
+        <h3>Часто используемые маски</h3>
+        <table><thead><tr><th>Префикс</th><th>Маска</th><th>Всего адресов</th><th>Обычно доступно узлам</th></tr></thead><tbody>
+          <tr><td>/24</td><td>255.255.255.0</td><td>256</td><td>254</td></tr>
+          <tr><td>/25</td><td>255.255.255.128</td><td>128</td><td>126</td></tr>
+          <tr><td>/26</td><td>255.255.255.192</td><td>64</td><td>62</td></tr>
+          <tr><td>/27</td><td>255.255.255.224</td><td>32</td><td>30</td></tr>
+          <tr><td>/28</td><td>255.255.255.240</td><td>16</td><td>14</td></tr>
+          <tr><td>/29</td><td>255.255.255.248</td><td>8</td><td>6</td></tr>
+          <tr><td>/30</td><td>255.255.255.252</td><td>4</td><td>2</td></tr>
+        </tbody></table>
+        <p>Для обычных IPv4-подсетей количество адресов узлов считают по формуле <code>2^(32 − префикс) − 2</code>: вычитаются адрес сети и broadcast. Для специальных случаев, например <code>/31</code> и <code>/32</code>, применяются отдельные правила.</p>
+        <div class="callout warning"><strong>Не путай адрес сети и адрес шлюза</strong><p>Адрес сети обозначает саму подсеть и обычно не назначается компьютеру. Шлюз — это IP-адрес маршрутизатора внутри подсети. Например, в сети <code>192.168.1.128/26</code> шлюзом может быть <code>192.168.1.129</code> или другой допустимый адрес узла, если так настроена сеть.</p></div>
+        <p><strong>Что проверить на рабочем компьютере:</strong> команда <code>ipconfig /all</code> показывает IPv4-адрес, маску, шлюз и DNS. Она показывает полученную конфигурацию, но адрес сети при необходимости нужно вычислить по IP и маске.</p>
+        <pre><button class="copy-btn" type="button">Копировать</button><code>ipconfig /all</code></pre>
+        <div class="callout"><strong>Формулировка для собеседования</strong><p>«Я перевожу маску в префикс или использую её двоичное представление. Адрес сети получаю побитовым AND IP-адреса и маски. Например, для 192.168.1.130/26 маска — 255.255.255.192, адрес сети — 192.168.1.128, broadcast — 192.168.1.191».</p></div>
+
+        <h2>2. Wi-Fi: стандарты, диапазоны и защита</h2>
+        <p><strong>Вопрос:</strong> Какие бывают Wi-Fi-протоколы и чем они отличаются?</p>
+        <p><strong>Краткий ответ:</strong> Wi-Fi работает на основе семейства стандартов IEEE 802.11. Разные поколения отличаются поддерживаемыми диапазонами, шириной каналов, методами передачи данных, эффективностью и максимальной теоретической скоростью.</p>
+
+        <h3>Основные поколения Wi-Fi</h3>
+        <table><thead><tr><th>Стандарт IEEE</th><th>Название поколения</th><th>Диапазоны</th><th>Что важно помнить</th></tr></thead><tbody>
+          <tr><td>802.11b</td><td>Ранний Wi-Fi</td><td>2,4 ГГц</td><td>Старый стандарт, до 11 Мбит/с в теории.</td></tr>
+          <tr><td>802.11a</td><td>Ранний Wi-Fi</td><td>5 ГГц</td><td>До 54 Мбит/с в теории.</td></tr>
+          <tr><td>802.11g</td><td>Ранний Wi-Fi</td><td>2,4 ГГц</td><td>До 54 Мбит/с в теории.</td></tr>
+          <tr><td>802.11n</td><td>Wi-Fi 4</td><td>2,4 и 5 ГГц</td><td>MIMO, более высокая пропускная способность.</td></tr>
+          <tr><td>802.11ac</td><td>Wi-Fi 5</td><td>5 ГГц</td><td>Широкие каналы, MU-MIMO; существенно выше скорость.</td></tr>
+          <tr><td>802.11ax</td><td>Wi-Fi 6 / 6E</td><td>2,4 и 5 ГГц; 6 ГГц для 6E</td><td>OFDMA и эффективная работа при большом числе клиентов.</td></tr>
+          <tr><td>802.11be</td><td>Wi-Fi 7</td><td>2,4, 5 и 6 ГГц</td><td>Multi-Link Operation (MLO), каналы до 320 МГц в поддерживаемых диапазонах и устройствах.</td></tr>
+        </tbody></table>
+        <p>Цифровые названия Wi-Fi 4/5/6/6E/7 проще использовать в разговоре, а обозначения 802.11n/ac/ax/be — это соответствующие стандарты IEEE. Теоретическая скорость стандарта не равна реальной скорости интернета: результат зависит от роутера, клиента, расстояния, помех, ширины канала и тарифа провайдера.</p>
+
+        <h3>Диапазоны частот</h3>
+        <table><thead><tr><th>Диапазон</th><th>Плюсы</th><th>Минусы и особенности</th></tr></thead><tbody>
+          <tr><td>2,4 ГГц</td><td>Обычно лучше проходит через стены и имеет большую зону покрытия.</td><td>Меньше доступных неперекрывающихся каналов, часто больше помех от соседних сетей и бытовых устройств.</td></tr>
+          <tr><td>5 ГГц</td><td>Обычно больше свободных каналов и выше возможная пропускная способность.</td><td>Дальность и прохождение через препятствия часто хуже, чем у 2,4 ГГц. Часть каналов может иметь ограничения DFS.</td></tr>
+          <tr><td>6 ГГц</td><td>Дополнительный спектр и широкие каналы для Wi-Fi 6E/7.</td><td>Нужна поддержка со стороны точки доступа и клиента; доступность и разрешённые каналы зависят от страны.</td></tr>
+        </tbody></table>
+        <p>Ширина канала может быть 20, 40, 80, 160 МГц, а в Wi-Fi 7 — до 320 МГц при соответствующей поддержке и в разрешённом диапазоне. Более широкий канал может повысить скорость, но занимает больше спектра и в загруженной среде может сильнее страдать от помех.</p>
+
+        <h3>Как Wi-Fi передаёт данные</h3>
+        <ul>
+          <li><strong>IEEE 802.11</strong> описывает работу беспроводной локальной сети на канальном и физическом уровнях.</li>
+          <li><strong>CSMA/CA</strong> — механизм доступа к общему радиоэфиру: устройство проверяет, свободен ли канал, и старается избежать коллизий. Это не то же самое, что CSMA/CD в классическом проводном Ethernet с общим коаксиальным сегментом.</li>
+          <li><strong>MIMO / MU-MIMO</strong> позволяют использовать несколько пространственных потоков и эффективнее обслуживать клиентов.</li>
+          <li><strong>OFDMA</strong> в Wi-Fi 6/7 позволяет делить ресурс канала на меньшие части и эффективнее обслуживать множество устройств.</li>
+          <li><strong>MLO</strong> в Wi-Fi 7 позволяет совместимым устройствам использовать несколько радиолиний/диапазонов для повышения пропускной способности или устойчивости.</li>
+        </ul>
+
+        <h3>Безопасность Wi-Fi</h3>
+        <table><thead><tr><th>Механизм</th><th>Что означает</th><th>Практическая оценка</th></tr></thead><tbody>
+          <tr><td>WEP</td><td>Устаревший метод шифрования.</td><td>Небезопасен, использовать нельзя.</td></tr>
+          <tr><td>WPA</td><td>Переходный механизм защиты, часто связан с TKIP.</td><td>Устарел, избегать.</td></tr>
+          <tr><td>WPA2-Personal</td><td>Домашняя/небольшая сеть с общим паролем (PSK), обычно AES-CCMP.</td><td>Нормальный вариант при сильном уникальном пароле и корректной настройке.</td></tr>
+          <tr><td>WPA2-Enterprise</td><td>Пользовательская аутентификация через 802.1X и RADIUS.</td><td>Часто применяется в организациях; доступ выдаётся учётной записи или сертификату.</td></tr>
+          <tr><td>WPA3-Personal</td><td>Персональная защита с SAE вместо классического PSK handshake.</td><td>Более современный вариант; нужен совместимый клиент и роутер.</td></tr>
+          <tr><td>WPA3-Enterprise</td><td>Корпоративная аутентификация с 802.1X и усиленными режимами защиты.</td><td>Для управляемых корпоративных сетей.</td></tr>
+        </tbody></table>
+        <div class="callout warning"><strong>Что не стоит путать</strong><p>802.11 — семейство стандартов Wi-Fi, а WPA2/WPA3 — механизмы аутентификации и защиты беспроводной сети. Сам по себе факт подключения к SSID ещё не гарантирует, что клиент получил правильный IP, DNS и доступ к корпоративным ресурсам.</p></div>
+
+        <h3>Диагностика Wi-Fi в Windows</h3>
+        <pre><button class="copy-btn" type="button">Копировать</button><code>netsh wlan show interfaces
+netsh wlan show drivers
+netsh wlan show networks mode=bssid
+netsh wlan show wlanreport
+ipconfig /all
+ping 192.168.1.1</code></pre>
+        <table><thead><tr><th>Команда</th><th>Что показывает</th></tr></thead><tbody>
+          <tr><td><code>netsh wlan show interfaces</code></td><td>SSID, состояние подключения, канал, тип радио, сигнал и скорость линии.</td></tr>
+          <tr><td><code>netsh wlan show drivers</code></td><td>Сведения о драйвере и поддерживаемых типах радио/возможностях адаптера.</td></tr>
+          <tr><td><code>netsh wlan show networks mode=bssid</code></td><td>Видимые Wi-Fi-сети, BSSID, каналы и уровень сигнала.</td></tr>
+          <tr><td><code>netsh wlan show wlanreport</code></td><td>Формирует HTML-отчёт о сеансах Wi-Fi и ошибках подключения.</td></tr>
+          <tr><td><code>ipconfig /all</code></td><td>Проверяет IP, маску, шлюз, DNS и DHCP.</td></tr>
+        </tbody></table>
+        <p><strong>Порядок проверки:</strong> убедиться, что адаптер включён и видит сеть; проверить подключение к нужному SSID; сравнить сигнал и канал; проверить, получил ли компьютер адрес от DHCP; пропинговать шлюз; затем проверить DNS и доступ до нужного ресурса. Если проблема только у одного устройства — проверить драйвер, профиль Wi-Fi и диапазон/совместимость. Если у нескольких устройств — проверить точку доступа, DHCP, маршрутизатор и возможный общий сбой.</p>
+        <div class="callout"><strong>Формулировка для собеседования</strong><p>«Wi-Fi основан на семействе IEEE 802.11. Нужно знать поколения 802.11n/ac/ax/be — Wi-Fi 4/5/6/7, диапазоны 2,4/5/6 ГГц и разницу между WPA2 и WPA3. При проблеме я проверю SSID, сигнал, канал, драйвер, IP по DHCP, шлюз и DNS».</p></div>
+
+        <h2>3. Реестр Windows</h2>
+        <p><strong>Вопрос:</strong> Что такое реестр Windows и для чего он нужен?</p>
+        <p><strong>Краткий ответ:</strong> Реестр Windows — иерархическая база данных, в которой операционная система, драйверы и программы хранят параметры конфигурации. Он состоит из разделов (ключей), подразделов и значений. Часть настроек относится ко всему компьютеру, часть — к конкретному пользователю.</p>
+
+        <h3>Основные корневые разделы</h3>
+        <table><thead><tr><th>Раздел</th><th>Назначение</th><th>Пример использования</th></tr></thead><tbody>
+          <tr><td><code>HKEY_LOCAL_MACHINE (HKLM)</code></td><td>Настройки компьютера, общие для пользователей.</td><td>Системные компоненты, службы, установленное ПО.</td></tr>
+          <tr><td><code>HKEY_CURRENT_USER (HKCU)</code></td><td>Настройки текущего вошедшего пользователя.</td><td>Параметры приложений, пользовательские предпочтения.</td></tr>
+          <tr><td><code>HKEY_USERS (HKU)</code></td><td>Профили пользователей, чьи реестровые кусты загружены в систему.</td><td>Настройки по SID пользователя.</td></tr>
+          <tr><td><code>HKEY_CLASSES_ROOT (HKCR)</code></td><td>Сведения о классах COM и сопоставлениях типов файлов; представление объединённых данных.</td><td>Какая программа открывает определённый тип файла.</td></tr>
+          <tr><td><code>HKEY_CURRENT_CONFIG (HKCC)</code></td><td>Сведения о текущем аппаратном профиле.</td><td>Используется реже при обычной поддержке.</td></tr>
+        </tbody></table>
+
+        <h3>Как устроен путь реестра</h3>
+        <p>Например, <code>HKEY_CURRENT_USER\Software\Vendor\Application</code> — путь к разделу программы. Внутри раздела хранятся именованные значения с данными.</p>
+        <table><thead><tr><th>Тип значения</th><th>Для чего используется</th></tr></thead><tbody>
+          <tr><td><code>REG_SZ</code></td><td>Обычная строка текста.</td></tr>
+          <tr><td><code>REG_DWORD</code></td><td>Числовое значение 32 бит; часто используется для переключателей 0/1.</td></tr>
+          <tr><td><code>REG_QWORD</code></td><td>Числовое значение 64 бит.</td></tr>
+          <tr><td><code>REG_BINARY</code></td><td>Двоичные данные.</td></tr>
+          <tr><td><code>REG_MULTI_SZ</code></td><td>Список строк.</td></tr>
+          <tr><td><code>REG_EXPAND_SZ</code></td><td>Строка с переменными среды, например <code>%SystemRoot%</code>.</td></tr>
+        </tbody></table>
+
+        <h3>Примеры важных разделов</h3>
+        <table><thead><tr><th>Путь</th><th>Назначение</th></tr></thead><tbody>
+          <tr><td><code>HKCU\Software</code></td><td>Настройки программ текущего пользователя.</td></tr>
+          <tr><td><code>HKLM\Software</code></td><td>Настройки программ на уровне компьютера.</td></tr>
+          <tr><td><code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run</code></td><td>Один из разделов автозапуска текущего пользователя.</td></tr>
+          <tr><td><code>HKLM\Software\Microsoft\Windows\CurrentVersion\Run</code></td><td>Один из разделов автозапуска для всех пользователей.</td></tr>
+          <tr><td><code>HKLM\Software\Microsoft\Windows NT\CurrentVersion\ProfileList</code></td><td>Сопоставление SID пользователей с путями к профилям.</td></tr>
+          <tr><td><code>HKLM\SYSTEM\CurrentControlSet\Services</code></td><td>Параметры служб и драйверов.</td></tr>
+        </tbody></table>
+
+        <h3>Как открыть и посмотреть реестр</h3>
+        <p>Нажать <code>Win + R</code>, ввести <code>regedit</code> и нажать Enter. Для изменения системных разделов могут потребоваться права администратора. Перед изменением конкретного ключа выдели его и выбери «Файл → Экспорт», чтобы сохранить резервную копию выбранной ветки.</p>
+        <pre><button class="copy-btn" type="button">Копировать</button><code>regedit
+
+reg query "HKCU\Software\Microsoft\Windows\CurrentVersion\Run"
+reg export "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" "%USERPROFILE%\Desktop\Run-backup.reg"
+reg import "%USERPROFILE%\Desktop\Run-backup.reg"</code></pre>
+        <p><code>reg query</code> читает ключи и значения, <code>reg export</code> экспортирует ветку в REG-файл, <code>reg import</code> импортирует содержимое REG-файла. Импорт может изменить системную конфигурацию, поэтому запускать его следует только после проверки содержимого и понимания последствий.</p>
+        <div class="callout warning"><strong>Правило Helpdesk</strong><p>Не удаляй и не меняй значения реестра «наугад» по совету из интернета. Сначала выясни, какая настройка нужна и какой области она касается — пользователя или компьютера. Сохрани ветку, проверь источник инструкции и при системных изменениях согласуй действие с администратором.</p></div>
+        <div class="callout"><strong>Формулировка для собеседования</strong><p>«Реестр — это иерархическое хранилище настроек Windows и программ. HKLM содержит системные настройки, HKCU — настройки текущего пользователя. Открыть его можно через regedit, посмотреть ключ — через reg query. Перед правкой я экспортирую нужную ветку и не меняю неизвестные параметры без понимания их назначения».</p></div>
+
+        <h2>4. Планировщик заданий Windows</h2>
+        <p><strong>Вопрос:</strong> Что такое планировщик заданий и как проверить задачу, которая не запускается?</p>
+        <p><strong>Краткий ответ:</strong> Планировщик заданий (Task Scheduler) автоматически запускает программы или сценарии по расписанию либо при наступлении события — например, при старте Windows, входе пользователя или появлении определённого события в журнале.</p>
+
+        <h3>Из чего состоит задача</h3>
+        <table><thead><tr><th>Элемент</th><th>Что означает</th><th>Пример</th></tr></thead><tbody>
+          <tr><td>Триггер (Trigger)</td><td>Условие, при котором задача должна стартовать.</td><td>По расписанию, при входе пользователя, при запуске системы или событии.</td></tr>
+          <tr><td>Действие (Action)</td><td>Что именно выполнить.</td><td>Запустить программу, PowerShell-скрипт или передать аргументы.</td></tr>
+          <tr><td>Условия (Conditions)</td><td>Дополнительные условия запуска.</td><td>Только при простое компьютера, питании от сети или наличии сети.</td></tr>
+          <tr><td>Параметры (Settings)</td><td>Поведение задачи при пропуске запуска, повторе, ошибке и длительной работе.</td><td>Запустить как можно скорее после пропущенного запуска, остановить через заданное время.</td></tr>
+          <tr><td>Учётная запись (Security options)</td><td>От чьего имени и с какими правами выполняется задача.</td><td>Текущий пользователь, SYSTEM или отдельная служебная учётная запись.</td></tr>
+        </tbody></table>
+
+        <h3>Как открыть и проверить</h3>
+        <ol>
+          <li>Нажать <code>Win + R</code> и выполнить <code>taskschd.msc</code>.</li>
+          <li>Найти задачу в «Библиотеке планировщика заданий» или соответствующей подпапке.</li>
+          <li>Проверить состояние, время последнего и следующего запуска, вкладки «Триггеры» и «Действия».</li>
+          <li>Открыть свойства задачи и проверить учётную запись, права, условия питания/сети и параметры повторного запуска.</li>
+          <li>Посмотреть «Журнал» задачи. Если истории нет, проверить, включено ли ведение журнала.</li>
+          <li>При необходимости посмотреть журнал событий TaskScheduler в «Просмотре событий».</li>
+        </ol>
+        <pre><button class="copy-btn" type="button">Копировать</button><code>taskschd.msc
+
+schtasks /query /fo LIST /v
+schtasks /query /tn "\Папка\ИмяЗадачи" /v
+schtasks /run /tn "\Папка\ИмяЗадачи"
+schtasks /end /tn "\Папка\ИмяЗадачи"
+
+# PowerShell
+Get-ScheduledTask
+Get-ScheduledTaskInfo -TaskName "ИмяЗадачи"</code></pre>
+        <p>Для <code>schtasks /run</code> и <code>/end</code> требуется точное имя задачи с путём. Не запускай и не останавливай системные задачи без понимания их назначения.</p>
+
+        <h3>Типовые причины, почему задача не срабатывает</h3>
+        <ul>
+          <li>Триггер не наступил или настроен не на то время/событие.</li>
+          <li>Неверный путь к программе или скрипту; в поле «Начать в» не указан рабочий каталог, если он необходим.</li>
+          <li>Не хватает прав у учётной записи, пароль служебной учётной записи изменился или учётная запись заблокирована.</li>
+          <li>Включено ограничение «только при питании от электросети», «только при простое» или «только при наличии сети».</li>
+          <li>Скрипт запускается, но завершается с ошибкой. Нужно проверить его код возврата, журналы и доступ к файлам/сетевым ресурсам.</li>
+        </ul>
+        <div class="callout"><strong>Формулировка для собеседования</strong><p>«В планировщике задача состоит из триггера и действия, а также условий, параметров и контекста запуска. Если задача не срабатывает, я проверю её историю, время последнего запуска, триггер, путь к программе, права учётной записи и ограничения по питанию или сети».</p></div>
+
+        <h2>5. Профили пользователей Windows</h2>
+        <p><strong>Вопрос:</strong> Что такое профиль пользователя, где он хранится и какие типы профилей бывают?</p>
+        <p><strong>Краткий ответ:</strong> Учётная запись отвечает за идентификацию и права пользователя, а профиль хранит его рабочую среду и персональные настройки: рабочий стол, папки пользователя, параметры программ и пользовательскую часть реестра. При первом входе Windows создаёт профиль, затем загружает его при последующих входах.</p>
+
+        <h3>Где хранится профиль</h3>
+        <p>Обычный локальный профиль находится в <code>C:\Users\ИмяПользователя</code>. В нём могут быть Desktop, Documents, Downloads и папка <code>AppData</code> с пользовательскими данными приложений. Файл <code>NTUSER.DAT</code> хранит пользовательский куст реестра и при входе загружается как <code>HKEY_CURRENT_USER (HKCU)</code>.</p>
+        <pre><button class="copy-btn" type="button">Копировать</button><code>echo %USERPROFILE%
+whoami /user
+
+# Посмотреть локальные профили в PowerShell
+Get-CimInstance Win32_UserProfile | Select-Object SID, LocalPath, Loaded, Special</code></pre>
+
+        <h3>Основные типы профилей</h3>
+        <table><thead><tr><th>Тип</th><th>Описание</th><th>Где встречается</th></tr></thead><tbody>
+          <tr><td>Локальный (Local)</td><td>Хранится на конкретном компьютере; изменения остаются на нём.</td><td>Обычные домашние ПК и многие рабочие станции.</td></tr>
+          <tr><td>Перемещаемый (Roaming)</td><td>Профиль синхронизируется с сетевым расположением и может загружаться на разных компьютерах домена.</td><td>Некоторые корпоративные среды.</td></tr>
+          <tr><td>Обязательный (Mandatory)</td><td>Профиль задаётся администратором; пользовательские изменения обычно не сохраняются после выхода.</td><td>Киоски, учебные классы, терминальные среды.</td></tr>
+          <tr><td>Временный (Temporary)</td><td>Используется, когда Windows не может загрузить обычный профиль; изменения могут быть потеряны после выхода.</td><td>Сбой загрузки профиля, проблемы с доступом или повреждение профиля.</td></tr>
+          <tr><td>Профиль по умолчанию (Default)</td><td>Шаблон, на основе которого Windows создаёт профиль нового пользователя.</td><td>Первый вход нового пользователя на компьютер.</td></tr>
+        </tbody></table>
+
+        <h3>Если пользователь вошёл во временный профиль</h3>
+        <p>Типичный признак — сообщение о входе с временным профилем, пустой рабочий стол или отсутствие привычных настроек. Сначала нужно предупредить пользователя не сохранять важные данные в текущей сессии: они могут исчезнуть после выхода.</p>
+        <ol>
+          <li>Уточнить текст сообщения и выяснить, затронут ли один пользователь или несколько.</li>
+          <li>Проверить, какой профиль реально загружен: <code>echo %USERPROFILE%</code>, и получить SID: <code>whoami /user</code>.</li>
+          <li>Посмотреть состояние профиля и его путь через PowerShell или оснастку «Свойства системы → Дополнительно → Профили пользователей» (<code>sysdm.cpl</code>).</li>
+          <li>Проверить свободное место на диске, доступ к папке профиля и сетевому расположению, если используются перемещаемые профили.</li>
+          <li>Проверить журнал Windows → Приложение, источник событий User Profile Service.</li>
+          <li>Если нужна пересборка профиля, сначала согласовать действие, сохранить пользовательские данные и убедиться, что они доступны из резервной копии/облачной синхронизации.</li>
+        </ol>
+        <p>Связь SID с путём профиля хранится в ветке <code>HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList</code>. Это полезно для диагностики, но вручную удалять SID, ветки реестра или папки профиля нельзя без точного понимания ситуации.</p>
+        <div class="callout warning"><strong>Важно</strong><p>Не удаляй профиль пользователя сразу после появления ошибки. Сначала проверь, где находятся документы и рабочие данные, нет ли перенаправления папок или OneDrive, и согласуй восстановление с ответственным администратором. Профиль — не то же самое, что учётная запись в Active Directory.</p></div>
+        <div class="callout"><strong>Формулировка для собеседования</strong><p>«Профиль хранит настройки и пользовательскую среду. Локальный профиль находится в C:\Users, а NTUSER.DAT содержит пользовательскую часть реестра и загружается в HKCU. Если загружен временный профиль, я проверю путь профиля, SID, журнал User Profile Service, свободное место и доступ к папке. Перед пересозданием обязательно сохраню пользовательские данные».</p></div>
+
+        <h2>6. Почтовые протоколы и порты</h2>
+        <p><strong>Вопрос:</strong> Какие протоколы используются для отправки и получения электронной почты и какие у них порты?</p>
+        <p><strong>Краткий ответ:</strong> SMTP используется для отправки писем. IMAP и POP3 используются почтовым клиентом для получения сообщений. Для современных защищённых подключений обычно применяются TLS-порты: SMTP submission 587 или 465, IMAPS 993 и POP3S 995.</p>
+
+        <h3>Основные протоколы и порты</h3>
+        <table><thead><tr><th>Протокол</th><th>Порт</th><th>Назначение</th><th>Шифрование</th></tr></thead><tbody>
+          <tr><td>SMTP между серверами</td><td>25/TCP</td><td>Передача почты от одного почтового сервера к другому.</td><td>Может использовать STARTTLS, если настроено.</td></tr>
+          <tr><td>SMTP Submission</td><td>587/TCP</td><td>Отправка писем из почтового клиента на сервер отправки.</td><td>Обычно STARTTLS.</td></tr>
+          <tr><td>SMTPS / Submission</td><td>465/TCP</td><td>Отправка писем с TLS с самого начала соединения.</td><td>Implicit TLS (TLS сразу после подключения).</td></tr>
+          <tr><td>IMAP</td><td>143/TCP</td><td>Доступ к письмам и папкам, синхронизация с сервером.</td><td>Может использовать STARTTLS.</td></tr>
+          <tr><td>IMAPS</td><td>993/TCP</td><td>Защищённый доступ по IMAP.</td><td>Implicit TLS.</td></tr>
+          <tr><td>POP3</td><td>110/TCP</td><td>Получение писем, традиционно с загрузкой на клиент.</td><td>Может использовать STARTTLS.</td></tr>
+          <tr><td>POP3S</td><td>995/TCP</td><td>Защищённый доступ по POP3.</td><td>Implicit TLS.</td></tr>
+          <tr><td>MAPI over HTTP / Autodiscover / EWS</td><td>443/TCP</td><td>Outlook и Exchange могут использовать HTTPS для доступа к почтовым сервисам и автоматической настройки.</td><td>HTTPS/TLS.</td></tr>
+        </tbody></table>
+
+        <h3>Чем отличаются SMTP, IMAP и POP3</h3>
+        <div class="grid">
+          <article class="card"><h3>SMTP — отправка</h3><p>Передаёт исходящее письмо от клиента на сервер или между почтовыми серверами. При доставке на другой домен сервер-отправитель ориентируется на DNS MX-запись получателя.</p></article>
+          <article class="card"><h3>IMAP — синхронизация</h3><p>Письма и папки остаются на сервере и синхронизируются между устройствами. Удобен, когда один ящик используется на компьютере, телефоне и в веб-почте.</p></article>
+          <article class="card"><h3>POP3 — загрузка</h3><p>Обычно загружает сообщения на устройство. В зависимости от настроек письма могут удаляться с сервера или оставаться там. Синхронизация папок ограничена.</p></article>
+          <article class="card"><h3>MAPI over HTTP — Outlook/Exchange</h3><p>Outlook в корпоративной среде Exchange часто использует MAPI over HTTP через TCP 443, а не классические IMAP/POP3. Поэтому способ подключения нужно уточнять.</p></article>
+        </div>
+
+        <h3>Как проходит отправка письма</h3>
+        <ol>
+          <li>Пользователь создаёт письмо в Outlook или другом клиенте.</li>
+          <li>Клиент подключается к серверу отправки SMTP Submission, чаще на TCP 587 с STARTTLS, и проходит аутентификацию.</li>
+          <li>Почтовый сервер определяет домен получателя и запрашивает его MX-запись в DNS.</li>
+          <li>Почтовый сервер отправителя передаёт письмо серверу получателя обычно по SMTP TCP 25.</li>
+          <li>Получатель читает письмо через IMAP/POP3 либо через корпоративный протокол, например MAPI over HTTP.</li>
+        </ol>
+        <div class="callout warning"><strong>Не путай порты</strong><p>TCP 25 обычно нужен для обмена между почтовыми серверами, а не как стандартный порт отправки из пользовательского клиента. Для клиентской отправки обычно используют 587 (STARTTLS) или 465 (TLS с начала соединения). POP3 и IMAP не отправляют письма — для отправки почтовые клиенты используют SMTP.</p></div>
+
+        <h3>Проверка почтового сервера в Windows</h3>
+        <pre><button class="copy-btn" type="button">Копировать</button><code>nslookup -type=mx example.com
+
+Test-NetConnection smtp.example.com -Port 587
+Test-NetConnection smtp.example.com -Port 465
+Test-NetConnection imap.example.com -Port 993
+Test-NetConnection pop.example.com -Port 995</code></pre>
+        <p><code>nslookup -type=mx</code> проверяет, какие MX-записи опубликованы для домена. <code>Test-NetConnection</code> проверяет возможность установить TCP-соединение с указанным узлом и портом. Успешная проверка порта не подтверждает правильность пароля, отправку письма или работу почтового приложения — она проверяет только TCP-доступность.</p>
+
+        <h3>Типовые ситуации Helpdesk</h3>
+        <table><thead><tr><th>Симптом</th><th>Что проверить</th></tr></thead><tbody>
+          <tr><td>Входящие приходят, исходящие не отправляются</td><td>SMTP-сервер, порт 587/465, тип TLS, аутентификацию, ограничения учётной записи и доступность TCP-порта.</td></tr>
+          <tr><td>Не синхронизируются входящие письма</td><td>Протокол получения, адрес сервера, IMAP 993 или POP3 995, учётную запись и политику доступа.</td></tr>
+          <tr><td>Не работает почта у нескольких пользователей</td><td>Охват сбоя, доступность почтового сервера, DNS/MX, сетевые маршруты и состояние корпоративного сервиса; зафиксировать время и передать администратору почты.</td></tr>
+          <tr><td>Outlook не подключается к Exchange</td><td>Уточнить тип учётной записи, проверить Autodiscover, HTTPS 443, состояние службы и доступ к Exchange/Microsoft 365; не считать IMAP обязательным для Outlook.</td></tr>
+        </tbody></table>
+        <div class="callout"><strong>Формулировка для собеседования</strong><p>«SMTP отвечает за отправку, IMAP — за синхронизацию почты с сервером, POP3 — за загрузку сообщений. Основные порты: SMTP 25 между серверами, 587 для отправки клиентом с STARTTLS, 465 для SMTP over TLS, IMAP 143/993, POP3 110/995. В Outlook с Exchange часто используется HTTPS 443. Для диагностики проверю DNS и доступность нужного TCP-порта».</p></div>
+
+        <h2>7. Короткая шпаргалка перед собеседованием</h2>
+        <table><thead><tr><th>Тема</th><th>Что нужно уверенно объяснить</th><th>Что показать на практике</th></tr></thead><tbody>
+          <tr><td>IP и маска</td><td>AND, префикс CIDR, адрес сети, broadcast, диапазон узлов.</td><td>Рассчитать сеть для IP/маски и прочитать <code>ipconfig /all</code>.</td></tr>
+          <tr><td>Wi-Fi</td><td>802.11n/ac/ax/be, диапазоны 2,4/5/6 ГГц, WPA2/WPA3, каналы и сигнал.</td><td><code>netsh wlan show interfaces</code> и <code>netsh wlan show networks mode=bssid</code>.</td></tr>
+          <tr><td>Реестр</td><td>Что такое ключи и значения, разница HKLM/HKCU, резервная копия.</td><td><code>regedit</code>, <code>reg query</code>, <code>reg export</code>.</td></tr>
+          <tr><td>Планировщик</td><td>Триггер, действие, условия, параметры и учётная запись запуска.</td><td><code>taskschd.msc</code>, <code>schtasks /query /fo LIST /v</code>.</td></tr>
+          <tr><td>Профили</td><td>Профиль vs учётная запись, C:\Users, NTUSER.DAT, типы профилей, временный профиль.</td><td><code>echo %USERPROFILE%</code>, <code>whoami /user</code>, <code>Get-CimInstance Win32_UserProfile</code>.</td></tr>
+          <tr><td>Почта</td><td>SMTP отправляет, IMAP синхронизирует, POP3 загружает; назначение портов.</td><td><code>nslookup -type=mx</code>, <code>Test-NetConnection host -Port 587</code>.</td></tr>
+        </tbody></table>
+
+        <h2>Официальные материалы для дополнительного чтения</h2>
+        <ul>
+          <li><a href="https://www.ieee802.org/11/" target="_blank" rel="noopener noreferrer">IEEE 802.11 Working Group</a> — стандарты беспроводных сетей, включая 802.11be (Wi-Fi 7).</li>
+          <li><a href="https://learn.microsoft.com/en-us/windows/win32/taskschd/tasks" target="_blank" rel="noopener noreferrer">Microsoft: Task Scheduler — Tasks</a> — компоненты задач и принципы работы планировщика.</li>
+          <li><a href="https://learn.microsoft.com/en-us/windows/win32/shell/about-user-profiles" target="_blank" rel="noopener noreferrer">Microsoft: About User Profiles</a> — типы профилей Windows и их состав.</li>
+          <li><a href="https://learn.microsoft.com/en-us/windows/desktop/SysInfo/predefined-keys" target="_blank" rel="noopener noreferrer">Microsoft: Predefined Registry Keys</a> — основные корневые разделы реестра.</li>
+          <li><a href="https://learn.microsoft.com/en-us/exchange/clients-and-mobile-in-exchange-online/pop3-and-imap4/pop3-and-imap4" target="_blank" rel="noopener noreferrer">Microsoft: POP3 and IMAP4 in Exchange Online</a> — различия IMAP/POP3 и настройки портов.</li>
+          <li><a href="https://learn.microsoft.com/en-us/exchange/plan-and-deploy/deployment-ref/network-ports" target="_blank" rel="noopener noreferrer">Microsoft: Network ports for clients and mail flow in Exchange</a> — сетевые порты Exchange и клиентских служб.</li>
+        </ul>
+
+        <div class="callout success"><strong>Главный принцип диагностики</strong><p>На собеседовании важно не только назвать протокол или команду, но и объяснить, что именно она проверяет и чего она не доказывает. Например, успешный TCP-тест подтверждает доступность порта, но не подтверждает авторизацию и исправность приложения.</p></div>
+        <div class="page-footer"><button onclick="showPage('tech-interview')">← Базовые вопросы техсобеседования</button><button onclick="showPage('win-tools')">Windows: команды и диагностика →</button></div>
+      </section>
+
   </main>
 </div>
 
 <script>
-  const pageOrder = ['tcpip', 'protocols', 'proto-ip', 'proto-tcp', 'proto-udp', 'proto-http', 'proto-tls', 'proto-quic', 'proto-dns', 'proto-dhcp', 'proto-icmp', 'proto-arp', 'proto-mail', 'proto-ssh', 'proto-file', 'proto-smb', 'proto-rdp', 'proto-ntp', 'proto-snmp', 'proto-ldap', 'proto-routing', 'proto-vpn', 'win-tools', 'tech-interview', 'services', 'vps', 'dns', 'network', 'ports', 'wifi', 'windows', 'ad', 'printers', 'vpn', 'interview', 'basics', 'tech-q-internet', 'tech-q-wifi', 'tech-q-ip', 'tech-q-subnet', 'tech-q-gateway', 'tech-q-dns', 'tech-q-dhcp', 'tech-q-tcpudp', 'tech-q-ports', 'tech-q-mac', 'tech-q-site', 'tech-q-nointernet', 'tech-q-onesite', 'tech-q-networkdrive', 'tech-q-windowsdiag', 'tech-q-escalation', 'cmd-ipconfig', 'cmd-ping', 'cmd-tracert', 'cmd-pathping', 'cmd-nslookup', 'cmd-arp', 'cmd-route', 'cmd-getmac', 'cmd-netstat', 'cmd-tnc', 'cmd-hostname', 'cmd-systeminfo', 'cmd-tasklist', 'cmd-wlan', 'linux-tools', 'linux-pwd', 'linux-ls', 'linux-cd', 'linux-mkdir-touch', 'linux-cp-mv-rm', 'linux-cat-less', 'linux-grep', 'linux-find', 'linux-whoami-id', 'linux-chmod', 'linux-chown', 'linux-sudo', 'linux-ps', 'linux-top', 'linux-kill', 'linux-systemctl', 'linux-journalctl', 'linux-df-du', 'linux-free', 'linux-ip', 'linux-ping', 'linux-traceroute', 'linux-ss', 'linux-dig', 'linux-curl', 'linux-ssh-scp', 'linux-uname-hostnamectl', 'linux-apt', 'support-cases', 'case-no-internet', 'case-wifi', 'case-one-site', 'case-network-drive', 'case-drive-redx', 'case-printer', 'case-email', 'case-vpn', 'case-rdp', 'case-login', 'case-slow-pc', 'case-app', 'case-permission', 'case-mass-outage', 'case-no-power', 'support-cheatsheet'];
+  const pageOrder = ['tcpip', 'protocols', 'interview-next', 'proto-ip', 'proto-tcp', 'proto-udp', 'proto-http', 'proto-tls', 'proto-quic', 'proto-dns', 'proto-dhcp', 'proto-icmp', 'proto-arp', 'proto-mail', 'proto-ssh', 'proto-file', 'proto-smb', 'proto-rdp', 'proto-ntp', 'proto-snmp', 'proto-ldap', 'proto-routing', 'proto-vpn', 'win-tools', 'tech-interview', 'services', 'vps', 'dns', 'network', 'ports', 'wifi', 'windows', 'ad', 'printers', 'vpn', 'interview', 'basics', 'tech-q-internet', 'tech-q-wifi', 'tech-q-ip', 'tech-q-subnet', 'tech-q-gateway', 'tech-q-dns', 'tech-q-dhcp', 'tech-q-tcpudp', 'tech-q-ports', 'tech-q-mac', 'tech-q-site', 'tech-q-nointernet', 'tech-q-onesite', 'tech-q-networkdrive', 'tech-q-windowsdiag', 'tech-q-escalation', 'cmd-ipconfig', 'cmd-ping', 'cmd-tracert', 'cmd-pathping', 'cmd-nslookup', 'cmd-arp', 'cmd-route', 'cmd-getmac', 'cmd-netstat', 'cmd-tnc', 'cmd-hostname', 'cmd-systeminfo', 'cmd-tasklist', 'cmd-wlan', 'linux-tools', 'linux-pwd', 'linux-ls', 'linux-cd', 'linux-mkdir-touch', 'linux-cp-mv-rm', 'linux-cat-less', 'linux-grep', 'linux-find', 'linux-whoami-id', 'linux-chmod', 'linux-chown', 'linux-sudo', 'linux-ps', 'linux-top', 'linux-kill', 'linux-systemctl', 'linux-journalctl', 'linux-df-du', 'linux-free', 'linux-ip', 'linux-ping', 'linux-traceroute', 'linux-ss', 'linux-dig', 'linux-curl', 'linux-ssh-scp', 'linux-uname-hostnamectl', 'linux-apt', 'support-cases', 'case-no-internet', 'case-wifi', 'case-one-site', 'case-network-drive', 'case-drive-redx', 'case-printer', 'case-email', 'case-vpn', 'case-rdp', 'case-login', 'case-slow-pc', 'case-app', 'case-permission', 'case-mass-outage', 'case-no-power'];
   const navButtons = [...document.querySelectorAll('.nav-link')];
   const pages = [...document.querySelectorAll('.page')];
 
   function showPage(name) {
-    let current = document.getElementById(`page-${name}`);
-    if (!pageOrder.includes(name) || !current) {
-      name = 'tcpip';
-      current = document.getElementById('page-tcpip');
-    }
-    pages.forEach(page => page.classList.toggle('active', page === current));
+    if (!pageOrder.includes(name)) name = 'overview';
+    pages.forEach(page => page.classList.toggle('active', page.id === `page-${name}`));
+    const current = document.getElementById(`page-${name}`);
     const navTarget = current.dataset.nav || name;
     navButtons.forEach(button => button.classList.toggle('active', button.dataset.page === navTarget));
     document.getElementById('breadcrumb').textContent = `Подготовка / ${current.dataset.title}`;
